@@ -7,7 +7,19 @@
 [![Format](https://img.shields.io/badge/Docs-Markdown%20%2B%20Mermaid-informational)]()
 [![Status](https://img.shields.io/badge/Status-Active-brightgreen)]()
 
+
+## 🎥 Video Demonstration
+
+<div align="center">
+  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+    <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" alt="Grabber Demo Video" width="100%">
+  </a>
+  <br/>
+  <sub>Click the image above to watch the demonstration video on YouTube.</sub>
+</div>
+
 ---
+
 
 ## 🧭 What Is This Repository?
 
