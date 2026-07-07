@@ -1,163 +1,99 @@
-# 📐 Grabber — System Architecture
+# 📐 Grabber — System Architecture & Central Hub
 
-> **Repository `01`** · System blueprint, service contracts, and cross-repository governance for the Grabber AI-Powered Industrial Robotic Arm Platform.
+> **The Single Source of Truth** for the Grabber AI-Powered Industrial Robotic Arm Platform.
+> This repository houses the blueprints, service contracts, system-wide governance, and serves as the master navigation index for the entire multi-repo workspace.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-IoT%20%7C%20Cloud%20%7C%20AI-blueviolet)]()
 [![Format](https://img.shields.io/badge/Docs-Markdown%20%2B%20Mermaid-informational)]()
 [![Status](https://img.shields.io/badge/Status-Active-brightgreen)]()
 
+---
 
-## 🎥 Video Demonstration
+## 🧭 Project Overview
 
-<div align="center">
-  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
-    <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" alt="Grabber Demo Video" width="100%">
-  </a>
-  <br/>
-  <sub>Click the image above to watch the demonstration video on YouTube.</sub>
-</div>
+**Grabber** is a smart 4-Degree-of-Freedom (4DOF) robotic arm system capable of precise physical manipulation, real-time remote teleoperation, dynamic visual feedback, and autonomous sorting utilizing edge artificial intelligence. The ecosystem consists of **13 interconnected repositories** spanning embedded programming, cross-platform mobile apps, reactive web dashboards, microservice gateways, authentication layers, computer vision pipelines, and Docker/Kubernetes environments.
 
 ---
 
+## 🎨 System Architecture
 
-## 🧭 What Is This Repository?
+Below is the minimalistic, light-themed system architecture diagram showing the relationship between clients, gateways, microservices, brokers, databases, and physical edge hardware.
 
-This repository is the **single source of truth** for the Grabber platform's architecture. It does not contain any runtime code. Instead, it defines:
+![Grabber Architecture Diagram](images/architecture.png)
 
-- **Repository boundaries** and ownership rules for all 10 repos
-- **Service contracts** — who owns what, who calls whom
-- **MQTT topic schema** shared by firmware and backend
-- **Security model** — auth flow, device binding, RBAC definitions
-- **Telemetry data model** — field types, frequencies, and storage locations
-- **Build order and development roadmap** — 25 features across 8 stages
-
-> [!IMPORTANT]
-> All architectural decisions that affect more than one repository must be documented here **before** implementation begins in the affected repos.
+### Core Data & Control Flows
+1. **Control Path**: User interacts with client (Web/Mobile) ➔ Node.js API Gateway verifies token ➔ Robot Service checks ownership & joint limits ➔ Commands published to Mosquitto MQTT Broker ➔ ESP32 picks up MQTT message ➔ PCA9685 translates to PWM signals ➔ Servos actuate.
+2. **Telemetry Path**: ESP32 publishes joint angles & sensor health ➔ Mosquitto MQTT Broker distributes telemetry ➔ Telemetry Service captures data ➔ Redis caches current state & broadcasts to connected WebSockets ➔ Client UIs display real-time updates.
+3. **Camera Stream Path**: ESP32-CAM streams MJPEG frames ➔ Telemetry Service proxies stream to dashboard ➔ AI Service pulls frames for live inference (YOLOv8 target coordinates / hand landmarks) ➔ coordinates sent back to Robot Service to trigger automatic pick actions.
 
 ---
 
-## 🗂️ Repository Structure
+## 🔌 Circuit Diagram
 
-```
-01-grabber-architecture/
-├── grabber_architecture.md    ← Master architecture document (this is the source)
-├── README.md                  ← This file
-├── scope/                     ← System boundary definitions
-├── contracts/                 ← Inter-service API and MQTT contracts
-└── governance/                ← Ownership, naming conventions, ADRs
-```
+Below is the hardware wiring diagram showing the physical connections between the ESP32 development board, the PCA9685 16-channel PWM driver, the dual analog joysticks, the external 5V power supply, and the 4 servo motors powering the arm joints.
+
+![Grabber Circuit Diagram](images/circuit.png)
 
 ---
 
-## 🏗️ Full System Overview
+## 🗂️ Workspace Repositories Navigation
 
-The Grabber platform is split into **10 repositories**, organized into four logical groups:
+Use this index to quickly navigate between the different layers of the Grabber system:
 
-| Group | Repos | Purpose |
-|---|---|---|
-| **Core Platform** | `01–04` | Architecture, Firmware, Mobile App, Web Dashboard |
-| **Platform Services** | `05–08` | API Gateway, Python Auth, Python Robot Command, Python Telemetry |
-| **AI Layer** | `09` | Object Detection, Pick Logic, Gesture, Voice |
-| **Infrastructure** | `10` | Docker, CI/CD, Deployment Manifests |
-
-```mermaid
-graph TD
-    subgraph CORE["Core Platform"]
-        R01["01 grabber-architecture\nSystem blueprint and cross-service design"]
-        R02["02 grabber-firmware\nESP32 + PCA9685 + Servos\nJoystick + Safety + MQTT"]
-        R03["03 grabber-mobile-app\nFlutter Remote Control"]
-        R04["04 grabber-web-dashboard\nReact/Vite Control Panel"]
-    end
-
-    subgraph PLATFORM["Platform Services"]
-        R05["05 grabber-api-gateway\nRouting + Rate Limiting + Observability"]
-        R06["06 grabber-auth-service 🔐\nJWT + Robot Binding"]
-        R07["07 grabber-robot-service\nCommand Orchestration + MQTT"]
-        R08["08 grabber-telemetry-service\nReal-Time Data + Media"]
-    end
-
-    subgraph INTELLIGENCE["AI Layer"]
-        R09["09 grabber-ai-service 🧠\nObject Detection + Pick Logic"]
-    end
-
-    subgraph INFRA["Infrastructure"]
-        R10["10 grabber-devops-infras\nSeparate deployment and operations repo"]
-    end
-```
+| Group | Repository Folder | Core Tech Stack | Purpose & Scope |
+| :--- | :--- | :--- | :--- |
+| **Core Platform** | [01-grabber-architecture](https://github.com/thathsarabandara/01-grabber-architecture) | Markdown, Mermaid | System blueprints, MQTT schemas, database definitions, and dev roadmaps. |
+| **Core Platform** | [02-grabber-firmware](https://github.com/thathsarabandara/02-grabber-firmware) | C++, Arduino, ESP32 | ESP32-CAM drivers, PCA9685 controllers, servo kinematics, and MQTT communication. |
+| **Core Platform** | [03-grabber-mobile-app](https://github.com/thathsarabandara/03-grabber-mobile-app) | Flutter, Dart | Mobile app remote teleoperation, joysticks, sliders, and biometric setups. |
+| **Core Platform** | [04-grabber-web-dashboard](https://github.com/thathsarabandara/04-grabber-web-dashboard) | React, Vite, Three.js | Primary operator panel, 3D digital twin visualization, path canvas, and macro editor. |
+| **Services** | [05-grabber-api-gateway](https://github.com/thathsarabandara/05-grabber-api-gateway) | Node.js, Express | Edge proxy, request routing, rate limiting, and gateway authorization header checks. |
+| **Services** | [06-grabber-auth-service](https://github.com/thathsarabandara/06-grabber-auth-service) | FastAPI, Python | User sign-ups, JWT lifecycle (issue, verify, blacklist), and fingerprint signatures. |
+| **Services** | [07-grabber-robot-service](https://github.com/thathsarabandara/07-grabber-robot-service) | FastAPI, Python | Device registrations, user-robot bindings, joint limit verifier, and MQTT relays. |
+| **Services** | [08-grabber-telemetry-service](https://github.com/thathsarabandara/08-grabber-telemetry-service) | FastAPI, Python | WebSocket server broadcasting positions, camera proxy relays, and media handlers. |
+| **AI Layer** | [09-grabber-ai-service](https://github.com/thathsarabandara/09-grabber-ai-service) | PyTorch, YOLOv8, MediaPipe | Object coordinate detection, face verification (InsightFace), and MediaPipe gesture mapping. |
+| **Broker** | [10-grabber-mqtt-server](https://github.com/thathsarabandara/grabber-mqtt-service) | Mosquitto MQTT | Config scripts, username/password hashes, access policies, and ACL definitions. |
+| **DevOps** | [11-grabber-devops-infras](https://github.com/thathsarabandara/10-grabber-devops-infras) | Docker Compose, Prom/Grafana | Multi-container microservice runtime environments, Prometheus scraper, Grafana dashboards. |
+| **Logs & Progress**| [12-grabber-gallery](https://github.com/thathsarabandara/12-grabber-gallery) | MP4 Video recordings | Daily milestone videos showing physical arm operations and software features. |
+| **Logs & Progress**| [13-grabber-notes](https://github.com/thathsarabandara/13-grabber-notes) | Markdown blogs | Hardware configurations, electronics notes, sensor interfaces, and developer logs. |
 
 ---
 
-## 🔐 Security Model Summary
+## 🔐 Security & Database Specifications
 
-| Layer | Mechanism |
-|---|---|
-| **Authentication** | JWT tokens, HTTP-only secure cookies |
-| **Authorization** | Role-based — owner / operator / viewer |
-| **Device Binding** | Robot serial key → user account pairing |
-| **Command Validation** | Joint limit checks before MQTT publish |
-| **Transport** | TLS on all HTTP, WSS for WebSocket, MQTT over TLS |
-| **Session Security** | Token refresh rotation, revocation blacklist |
-| **Rate Limiting** | Per-user command throttling at gateway |
+### Security Architecture
+* **Authentication**: JWT access & refresh tokens stored in HTTP-only cookies, preventing XSS.
+* **Biometrics**: Mobile application supports biometric face/fingerprint validation mapping to secure backend profiles.
+* **Robot Bindings**: Explicit serial number bindings in MySQL databases prevent unauthorized callers from issuing commands to other robots.
+* **Transport**: All inter-service communications are routed through secure, rate-limited reverse proxy paths.
 
----
-
-## 📡 MQTT Topic Schema
-
-```
-robot/{robotId}/commands/joint      → Set joint angles
-robot/{robotId}/commands/gripper    → Open/close gripper
-robot/{robotId}/commands/home       → Return to home position
-robot/{robotId}/commands/estop      → Emergency stop
-robot/{robotId}/commands/mode       → Switch control mode
-robot/{robotId}/commands/sequence   → Execute recorded sequence
-robot/{robotId}/telemetry/state     → Joint angles + gripper state
-robot/{robotId}/telemetry/health    → Voltage + temperature
-robot/{robotId}/telemetry/status    → Online/offline + mode
-robot/{robotId}/camera/stream       → Stream control signals
-robot/{robotId}/camera/snapshot     → Snapshot trigger
-robot/{robotId}/errors              → Error reports
-robot/{robotId}/ota/update          → Firmware update trigger
-```
+### Database Architecture
+* **Relational Layer (MySQL)**: Retains structural tables for users, paired robots, command log audits, error events, and biometric profile signatures.
+* **Caching & Real-Time State (Redis)**: Retains high-frequency real-time variables (live joint angles, current temperature/voltages, active gateway session tokens) to optimize performance.
 
 ---
 
-## 📈 25-Feature Roadmap at a Glance
+## 📅 Day 1–16 Daily Progress Video Logs
 
-| Stage | Features | Status |
-|---|---|---|
-| 🟢 **Stage 1** — Hardware Control | Joystick, Speed, Home Reset, E-Stop, Safety Limits | In Progress |
-| 🟡 **Stage 2** — Local Software | Web Sliders, Status Display, Command History, Record & Replay | Planned |
-| 🔵 **Stage 3** — Camera | Live Feed, Camera+Control Sync, Snapshot | Planned |
-| 🟣 **Stage 4** — IoT Network | MQTT, Internet Remote, Mobile App, Multi-User | Planned |
-| 🔶 **Stage 5** — Advanced UX | Gamepad, Path Drawing, Task Scheduling | Planned |
-| 🔴 **Stage 6** — AI Vision | Object Detection, Click-to-Pick, Auto Pick, Sorting | Planned |
-| ⚫ **Stage 7** — Polish | 3D Digital Twin | Planned |
-| ⚙️ **Stage 8** — Operations | OTA Firmware Update | Planned |
+The Grabber project was iteratively developed over 16 days. Below are the complete milestone logs and video references for each stage:
 
-> See [`grabber_architecture.md`](grabber_architecture.md) for the full feature table, Gantt chart, and service dependency graph.
-
----
-
-## 🔗 Related Repositories
-
-| Repo | Description |
-|---|---|
-| [`02-grabber-firmware`](https://github.com/thathsarabandara/02-grabber-firmware) | ESP32 firmware — servo control, MQTT, OTA |
-| [`03-grabber-mobile-app`](https://github.com/thathsarabandara/03-grabber-mobile-app) | Flutter mobile remote control app |
-| [`04-grabber-web-dashboard`](https://github.com/thathsarabandara/04-grabber-web-dashboard) | React/Vite web control panel |
-| [`05-grabber-api-gateway`](https://github.com/thathsarabandara/05-grabber-api-gateway) | Nginx/Traefik + Prometheus + Grafana |
-| [`06-grabber-auth-service`](https://github.com/thathsarabandara/06-grabber-auth-service) | Python/FastAPI JWT auth, RBAC, robot binding |
-| [`07-grabber-robot-service`](https://github.com/thathsarabandara/07-grabber-robot-service) | Python/FastAPI command orchestration + MQTT bridge |
-| [`08-grabber-telemetry-service`](https://github.com/thathsarabandara/08-grabber-telemetry-service) | Python/FastAPI real-time WebSocket + media pipeline |
-| [`09-grabber-ai-service`](https://github.com/thathsarabandara/09-grabber-ai-service) | YOLOv8 object detection + pick logic |
-| [`10-grabber-devops-infras`](https://github.com/thathsarabandara/10-grabber-devops-infras) | Docker, CI/CD, deployment manifests |
-
----
-
-## 🧠 Engineering Domains
-
-`Embedded Systems` · `Robotics` · `IoT` · `Backend Engineering` · `Security` · `AI / Computer Vision` · `Frontend` · `Mobile` · `DevOps`
+| Day | Milestone & Feature | Key Deliverables| YouTube Vlog Link |
+| :--- | :--- | :--- | :--- |
+| **Day 1** | **Joystick Manual Control** | Firmware for PCA9685/ESP32, joystick analog mapping, and direct servo actuation.| [Watch Vlog](https://youtu.be/s2zgFPOAeLU?si=avPE3SV8oZcvlSe6) |
+| **Day 2** | **Flutter Mobile App Foundation** | Flutter dashboard UI shell, theme configurations, and basic navigation menus. | [Watch Vlog](https://youtu.be/KqTVIFWJg_0?si=eDpvTGZIX7N_1OPA) |
+| **Day 3** | **React Dashboard & Blog Platform** | React/Vite dashboard structure, layout components, and notes blogs view. | [Watch Vlog](https://youtu.be/NcwvMj28dTk?si=NOJdQf--oYl_QjBU) |
+| **Day 4** | **Bluetooth Mobile Control** | Flutter integration of Bluetooth packages, pairing controls, and serial command relay to ESP32.| [Watch Vlog](https://youtu.be/KqTVIFWJg_0?si=eDpvTGZIX7N_1OPA) |
+| **Day 5** | **API Gateway & Auth Infrastructure** | Express API routing, User sign-ups, FastAPI Auth setup, and MySQL migrations.| [Watch Vlog](https://youtu.be/iKOU6gbL75o?si=zd0zLHQBlsX6m3Fw) |
+| **Day 6** | **Secure Robot Registration & Ownership** | Robot registration endpoints, serial verification, and ownership permission binding.| [Watch Vlog](https://youtu.be/iKOU6gbL75o?si=H0k2EhaDtzkgA7v9) |
+| **Day 7** | **Biometric Authentication Integration** | Storing facial/fingerprint signatures, biometric mapping, and verification pipelines.| [Watch Vlog](https://youtu.be/iKOU6gbL75o?si=H0k2EhaDtzkgA7v9) |
+| **Day 8** | **Internet Robot Control & Monitoring** | Web slider MQTT publish, FastAPI commands mapping, and real-time state listeners.| [Watch Vlog](https://youtu.be/AIpGv0F3Nn4?si=I0dn1miMGKsiwt1f) |
+| **Day 9** | **Live Camera Telemetry (ESP32-CAM)** | Relay of live MJPEG camera feed, authentication token security, and UI stream frame sync.| [Watch Vlog](https://youtu.be/nhmpPPoEyAE?si=D6-JO_L1zgdWyYhI) |
+| **Day 10** | **Advanced Telemetry & Analytics** | Real-time gauge metrics, Redis caching, and monitoring dashboards.| [Watch Vlog](https://youtu.be/nhmpPPoEyAE?si=D6-JO_L1zgdWyYhI) |
+| **Day 11** | **Pose & Sequence Recording System** | Recording movement waypoints, queueing sequence files, and replaying macro instructions.| [Watch Vlog](https://youtu.be/nhmpPPoEyAE?si=D6-JO_L1zgdWyYhI) |
+| **Day 12** | **Snapshot, Video Recording & Gallery** | Saving snapshots to local storage, starting/stopping recordings, and media viewer interface.| [Watch Vlog](https://youtu.be/Mtr7tXCaWqA?si=lXsAIlDwQiaO7-oY) |
+| **Day 13** | **Real-Time Object Recognition (YOLO)** | YOLOv8 pipeline integration, drawing model bounding boxes, and rendering class identifiers.| [Watch Vlog](https://youtu.be/AIpGv0F3Nn4?si=I0dn1miMGKsiwt1f) |
+| **Day 14** | **Real-Time Face Recognition (InsightFace)**| Face detection, embedding generation, Chroma DB checks, and registration signatures. | [Watch Vlog](https://youtu.be/iKOU6gbL75o?si=zd0zLHQBlsX6m3Fw) |
+| **Day 15** | **Hand Gesture Control (MediaPipe)** | MediaPipe hand tracking, keypoint gesture mapping, and pinch-to-grip translation. | [Watch Vlog](https://youtu.be/KqTVIFWJg_0?si=eDpvTGZIX7N_1OPA) |
+| **Day 16** | **Containerized Microservices Platform** | Production Dockerfiles, service dependency healthchecks, and Prom/Grafana metric collections. | [Watch Vlog](https://youtu.be/NcwvMj28dTk?si=NOJdQf--oYl_QjBU) |
 
 ---
 
